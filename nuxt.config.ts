@@ -29,7 +29,7 @@ export default defineNuxtConfig({
         { property: 'og:description', content: 'We invite you to join us as we celebrate our love and union. Kasun & Sachini Wedding - June 4th, 2026.' },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: 'https://kasunsachi.site/' },
-        { property: 'og:image', content: '/image/rings-prev.jpg' }
+        { property: 'og:image', content: 'https://kasunsachi.site/images/rings-prev.jpg' }
       ],
     }
   },
