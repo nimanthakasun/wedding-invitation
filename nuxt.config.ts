@@ -3,7 +3,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   css: ['~/assets/styles/main.css'],
-  vite: { optimizeDeps: { include: ['@vue/devtools-core', '@vue/devtools-kit',] } },
+  vite: {
+    optimizeDeps: {
+      include: ['@vue/devtools-core', '@vue/devtools-kit', 'lucide-vue-next',
+        'gsap',
+        'gsap/ScrollTrigger',
+        'gsap/ScrollSmoother',]
+    }
+  },
   app: {
     head: {
       title: 'Kasun & Sachini | Wedding Invitation',
@@ -13,6 +20,11 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@300;400;600&family=Great+Vibes&display=swap' },
         { rel: 'stylesheet', href: 'https://s.pageclip.co/v1/pageclip.css' }
+      ],
+      meta: [
+        {
+          name: 'theme-color', content: '#9a1543'
+        }
       ],
       script: [
         {

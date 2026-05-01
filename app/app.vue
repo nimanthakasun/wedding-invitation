@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, nextTick, watch } from 'vue'
 import { Heart, Utensils, Flower2, ChevronDown, CheckCircle2 } from 'lucide-vue-next'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -10,6 +10,22 @@ const rsvp = ref({
   firstName: '',
   lastName: '',
   attending: '',
+})
+
+const isSubmitted = ref(false)
+const isMounted = ref(false)
+const isMuted = ref(false)
+const audioRef = ref<HTMLAudioElement | null>(null)
+const isRevealed = ref(false)
+const petals = ref<number[]>([])
+
+watch(isRevealed, (revealed) => {
+  if (!revealed) {
+    document.body.style.overflow = 'hidden'
+  } else {
+    document.body.style.overflow = ''
+    window.scrollTo(0, 0)
+  }
 })
 
 const isValid = computed(() => {
@@ -33,11 +49,127 @@ const handleSubmit = () => {
   }, 500)
 }
 
-const isSubmitted = ref(false)
-const isMounted = ref(false)
+const toggleMute = () => {
+  if (!audioRef.value) return
+
+  audioRef.value.muted = !audioRef.value.muted
+  isMuted.value = audioRef.value.muted
+
+  if (!audioRef.value.muted && audioRef.value.paused) {
+    audioRef.value.play().catch(() => { })
+  }
+}
+
+
+const revealInvite = () => {
+  // Create petals for transition
+  petals.value = Array.from({ length: 50 }, (_, i) => i)
+
+  // Start audio on user interaction
+  if (audioRef.value) {
+    audioRef.value.muted = false
+    audioRef.value.currentTime = 0
+    audioRef.value.play().catch(e => console.log('Audio blocked:', e))
+    isMuted.value = false
+  }
+
+  // Shake animation for the seal
+  gsap.to('.wax-seal', {
+    x: 'random(-5, 5)',
+    y: 'random(-5, 5)',
+    repeat: 5,
+    duration: 0.05,
+    yoyo: true,
+    onComplete: () => {
+      // Shatter effect
+      gsap.to('.wax-seal-wrapper', {
+        scale: 2,
+        opacity: 0,
+        duration: 0.5,
+        ease: 'power2.in'
+      })
+
+      gsap.to('.envelope-half.top', {
+        y: '-100%',
+        duration: 1.5,
+        delay: 0.1,
+        ease: 'expo.inOut'
+      })
+
+      gsap.to('.envelope-half.bottom', {
+        y: '100%',
+        duration: 1.5,
+        delay: 0.1,
+        ease: 'expo.inOut',
+        onComplete: () => {
+          isRevealed.value = true
+
+          setTimeout(() => {
+            runHeroAnimation()
+          }, 100)
+        }
+      })
+    }
+  })
+
+  // Animate petals around the click point
+  setTimeout(() => {
+    const petalEls = document.querySelectorAll('.petal')
+    petalEls.forEach((petal) => {
+      gsap.set(petal, {
+        x: 0,
+        y: 0,
+        rotate: 'random(0, 360)',
+        scale: 'random(0.5, 1.5)'
+      })
+      gsap.to(petal, {
+        x: 'random(-1000, 1000)',
+        y: 'random(-1000, 1000)',
+        rotation: 'random(0, 1080)',
+        opacity: 0,
+        duration: 'random(2, 4)',
+        ease: 'power2.out',
+        delay: Math.random() * 0.3
+      })
+    })
+  }, 300)
+}
+
+const runHeroAnimation = () => {
+  const tl = gsap.timeline({
+    defaults: { ease: "power3.out" }
+  })
+
+  tl.to(".drawing-path", {
+    duration: 2.5,
+    strokeDashoffset: 0,
+    ease: "power2.inOut",
+    stagger: 0.3
+  })
+    .to(".drawing-path", {
+      duration: 1.2,
+      fillOpacity: 1,
+      ease: "power2.out",
+      stagger: 0.3
+    }, "-=1.8")
+    .to(".hero-ampersand-text", {
+      duration: 0.8,
+      opacity: 0.6
+    }, "-=0.8")
+    .to(".hero-label, .hero-tagline, .hero-date-box, .scroll-indicator", {
+      duration: 1,
+      opacity: 1,
+      y: 0,
+      stagger: 0.15
+    }, "-=0.8")
+}
+
+
 
 
 onMounted(() => {
+
+  document.body.style.overflow = 'hidden'
   // Register plugins only on client
   gsap.registerPlugin(ScrollTrigger, ScrollSmoother)
 
@@ -50,41 +182,15 @@ onMounted(() => {
       effects: false
     })
 
-    // Prepare initial states for animation before showing content
+   
     gsap.set(".hero-label, .hero-tagline, .hero-date-box, .scroll-indicator", { y: 30, opacity: 0 });
     gsap.set(".hero-ampersand-text", { opacity: 0 });
 
-    // Show page content once smoother is ready and layout is stable
+  
     isMounted.value = true
 
     // Hero Timeline
-    const tl = gsap.timeline({
-      defaults: { ease: "power3.out" }
-    });
 
-    tl.to(".drawing-path", {
-      duration: 2.5,
-      strokeDashoffset: 0,
-      ease: "power2.inOut",
-      stagger: 0.3
-    })
-      .to(".drawing-path", {
-        duration: 1.2,
-        fillOpacity: 1,
-        ease: "power2.out",
-        stagger: 0.3
-      }, "-=1.8")
-      .to(".hero-ampersand-text", {
-        duration: 0.8,
-        opacity: 0.6,
-        ease: "none"
-      }, "-=0.8")
-      .to(".hero-label, .hero-tagline, .hero-date-box, .scroll-indicator", {
-        duration: 1,
-        opacity: 1,
-        y: 0,
-        stagger: 0.15
-      }, "-=0.8");
 
     // Scroll Reveal Animations
     gsap.utils.toArray(".reveal-on-scroll").forEach((elem: any) => {
@@ -102,12 +208,22 @@ onMounted(() => {
     });
   }
 
-  // Ensure all assets (CSS, Fonts) are fully loaded before initializing GSAP
+
+
+
   if (document.readyState === 'complete') {
     initAnimations()
   } else {
     window.addEventListener('load', initAnimations)
   }
+
+  const startAudio = () => {
+  }
+
+
+
+
+
 
 
 })
@@ -116,9 +232,50 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="preloader" :class="{ 'fade-out': isMounted }">
-    <div class="loader-heart"></div>
+  <!-- Wax Seal Entrance -->
+  <div v-if="isMounted && !isRevealed" class="entrance-overlay" :class="{ 'pointer-events-none': petals.length > 0 }">
+    <div class="envelope-half top"></div>
+    <div class="envelope-half bottom"></div>
+
+    <div class="wax-seal-container">
+      <div class="wax-seal-wrapper" @click="revealInvite">
+        <div class="wax-seal">
+          <span class="seal-initials">K & S</span>
+        </div>
+        <div class="seal-instruction">Tap to Open</div>
+      </div>
+    </div>
+
+    <!-- Petals for transition -->
+    <div v-for="i in petals" :key="i" class="petal"></div>
   </div>
+
+  <!-- Audio Background -->
+  <audio ref="audioRef" src="/audio/wedding.mp3" preload="auto" loop playsinline />
+
+  <!-- Mute Toggle -->
+  <button id="audio-toggle" class="audio-control-btn" @click="toggleMute" aria-label="Toggle Background Music">
+    <div v-if="isMuted" class="icon-wrapper">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="lucide lucide-volume-x">
+        <path
+          d="M11 4.702a.705.705 0 0 0-1.203-.498L5.413 8.362A1 1 0 0 1 4.712 8.63H3a1 1 0 0 0-1 1v4.84a1 1 0 0 0 1 1h1.712a1 1 0 0 1 .701.268l4.384 4.158a.705.705 0 0 0 1.203-.498V4.702Z" />
+        <line x1="22" x2="16" y1="9" y2="15" />
+        <line x1="16" x2="22" y1="9" y2="15" />
+      </svg>
+    </div>
+    <div v-else class="icon-wrapper">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="lucide lucide-volume-2">
+        <path
+          d="M11 4.702a.705.705 0 0 0-1.203-.498L5.413 8.362A1 1 0 0 1 4.712 8.63H3a1 1 0 0 0-1 1v4.84a1 1 0 0 0 1 1h1.712a1 1 0 0 1 .701.268l4.384 4.158a.705.705 0 0 0 1.203-.498V4.702Z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+    </div>
+  </button>
   <div id="smooth-wrapper" :class="{ 'is-loading': !isMounted }">
     <div id="smooth-content">
       <div class="page-wrapper">
@@ -202,12 +359,9 @@ onMounted(() => {
                 </p>
                 <div class="dinner-time-block">
                   <Utensils :size="32" class="dinner-icon-main" />
-                  <span class="dinner-time">6:00 PM — 10:00 PM</span>
+                  <span class="dinner-time">6:00 PM - 10:00 PM</span>
                 </div>
-                <p class="dinner-host-text">
-                  Sawingir Hills<br />
-                  Azalea Hall
-                </p>
+
               </div>
 
               <div class="corner-ornament bottom-right">
