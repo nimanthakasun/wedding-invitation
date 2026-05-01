@@ -24,9 +24,9 @@ export default defineNuxtConfig({
       meta: [
         { name: 'theme-color', content: '#9a1543', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#9a1543', media: '(prefers-color-scheme: dark)' },
-        { name: 'description', content: 'We invite you to join us as we celebrate our love and union. Kasun & Sachini Wedding - June 4th, 2026.' },
+        { name: 'description', content: 'We invite you to join us as we celebrate our love and union. Save the date, June 4th, 2026.' },
         { property: 'og:title', content: 'Kasun & Sachini | Wedding Invitation' },
-        { property: 'og:description', content: 'We invite you to join us as we celebrate our love and union.' },
+        { property: 'og:description', content: 'We invite you to join us as we celebrate our love and union. Save the date, June 4th, 2026.' },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: 'https://kasunsachi.site/' },
         { property: 'og:image', content: 'https://kasunsachi.site/images/rings-prev.jpg' }
