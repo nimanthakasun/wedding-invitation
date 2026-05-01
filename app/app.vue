@@ -156,7 +156,7 @@ const runHeroAnimation = () => {
       duration: 0.8,
       opacity: 0.6
     }, "-=0.8")
-    .to(".hero-label, .hero-tagline, .hero-date-box, .scroll-indicator", {
+    .to(".hero-label, .hero-tagline, .scroll-indicator", {
       duration: 1,
       opacity: 1,
       y: 0,
@@ -182,11 +182,11 @@ onMounted(() => {
       effects: false
     })
 
-   
-    gsap.set(".hero-label, .hero-tagline, .hero-date-box, .scroll-indicator", { y: 30, opacity: 0 });
+
+    gsap.set(".hero-label, .hero-tagline, .scroll-indicator", { y: 30, opacity: 0 });
     gsap.set(".hero-ampersand-text", { opacity: 0 });
 
-  
+
     isMounted.value = true
 
     // Hero Timeline
@@ -300,11 +300,11 @@ onMounted(() => {
                   </linearGradient>
                 </defs>
                 <!-- Kasun -->
-                <text x="50%" y="180" text-anchor="middle" class="drawing-path hero-name-text">Kasun</text>
+                <text x="50%" y="150" text-anchor="middle" class="drawing-path hero-name-text">Kasun</text>
                 <!-- Ampersand -->
-                <text x="50%" y="280" text-anchor="middle" class="hero-ampersand-text font-serif">&</text>
+                <text x="50%" y="240" text-anchor="middle" class="hero-ampersand-text font-serif">&</text>
                 <!-- Sachini -->
-                <text x="50%" y="400" text-anchor="middle" class="drawing-path hero-name-text">Sachini</text>
+                <text x="50%" y="350" text-anchor="middle" class="drawing-path hero-name-text">Sachini</text>
               </svg>
             </div>
 
@@ -312,10 +312,7 @@ onMounted(() => {
               Together with their families, they invite you to celebrate their union.
             </p>
 
-            <div class="hero-date-box">
-              <span class="hero-date">THURSDAY, JUNE 4, 2026</span>
-              <span class="hero-save-date">SAVE THE DATE</span>
-            </div>
+
           </div>
 
           <div class="scroll-indicator">
@@ -354,6 +351,16 @@ onMounted(() => {
               </div>
 
               <div class="dinner-card-content">
+                <div class="hero-date-box no-box-shadow mb-6 mt-0">
+                  <div class="hero-date text-primary">
+                    <span class="date-part">THURSDAY</span>
+                    <span class="date-separator">, </span>
+                    <span class="date-part">JUNE 4</span>
+                    <span class="date-separator">, </span>
+                    <span class="date-part">2026</span>
+                  </div>
+                  <!-- <span class="hero-save-date text-primary opacity-60">SAVE THE DATE</span> -->
+                </div>
                 <p class="dinner-invitation-text">
                   We invite you to join us for an evening of fine dining and celebration.
                 </p>
